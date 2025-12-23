@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <body>
+    <pre class="mermaid">
+      architecture-beta
+        title Casino App – Monolith + Kafka (architecture-beta clean)
+
+        %% API Monolith (left)
+        group api(cloud)[Casino API]
+        service monolith(logos:aws-api-gateway)[API Monolith] in api
+
+        %% Event Bus (center)
+        group messaging(cloud)[Event Streaming]
+        service kafka(logos:kafka)[Kafka] in messaging
+
+        %% Async Microservices (right)
+        group services(cloud)[Async Services]
+        service cash(logos:aws-lambda)[Cashin Cashout] in services
+        service notif(logos:aws-sns)[Notifications] in services
+        service game(logos:aws-ecs)[Game Tournament] in services
+
+        %% Event flow (short arrows, left -> right)
+        monolith:R -- L:kafka
+
+        kafka:R -- L:cash
+        kafka:R -- L:notif
+        kafka:R -- L:game
+    </pre>
+    <script type="module">
+      import mermaid from './node_modules/mermaid/dist/mermaid.esm.min.mjs';
+
+      mermaid.registerIconPacks([
+        {
+          name: 'logos',
+          loader: () =>
+            fetch('https://unpkg.com/@iconify-json/logos@1/icons.json').then((res) => res.json()),
+        },
+        {
+          name: 'fa',
+          loader: () => import('@iconify-json/fa').then((module) => module.icons),
+        },
+      ]);
+    </script>
+  </body>
+</html>
